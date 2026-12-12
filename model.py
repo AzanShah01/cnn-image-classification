@@ -27,26 +27,32 @@ def build_cnn(input_shape=(32, 32, 3), num_classes=10):
 
     # --- Block 1: 32 filters ---
     x = layers.Conv2D(32, (3, 3), padding="same", activation="relu")(x)
-    x = layers.BatchNormalization()(x)
+    # momentum=0.9 (not the 0.99 default): measured on this setup, the
+    # default leaves the moving averages adapting too slowly over a
+    # short CPU run — training accuracy reached ~38% while validation
+    # accuracy stayed at ~13% (test ~12%). With momentum=0.9 the
+    # train/validation gap closes (train ~39%, validation ~45% after
+    # 3 epochs on 10k images). See README "Known issue" for the numbers.
+    x = layers.BatchNormalization(momentum=0.9)(x)
     x = layers.MaxPooling2D((2, 2))(x)
     x = layers.Dropout(0.25)(x)
 
     # --- Block 2: 64 filters ---
     x = layers.Conv2D(64, (3, 3), padding="same", activation="relu")(x)
-    x = layers.BatchNormalization()(x)
+    x = layers.BatchNormalization(momentum=0.9)(x)
     x = layers.MaxPooling2D((2, 2))(x)
     x = layers.Dropout(0.25)(x)
 
     # --- Block 3: 128 filters ---
     x = layers.Conv2D(128, (3, 3), padding="same", activation="relu")(x)
-    x = layers.BatchNormalization()(x)
+    x = layers.BatchNormalization(momentum=0.9)(x)
     x = layers.MaxPooling2D((2, 2))(x)
     x = layers.Dropout(0.25)(x)
 
     # --- Classifier ---
     x = layers.Flatten()(x)
     x = layers.Dense(128, activation="relu")(x)
-    x = layers.BatchNormalization()(x)
+    x = layers.BatchNormalization(momentum=0.9)(x)
     x = layers.Dropout(0.5)(x)
     outputs = layers.Dense(num_classes, activation="softmax")(x)
 
