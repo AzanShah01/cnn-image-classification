@@ -69,6 +69,13 @@ def main():
                         help="Number of training epochs (default: 25).")
     parser.add_argument("--batch-size", type=int, default=128,
                         help="Training batch size (default: 128).")
+    parser.add_argument("--train-size", type=int, default=None,
+                        help="Train on only the first N training images "
+                        "(default: all 50,000). Useful for a quick "
+                        "baseline run, e.g. --train-size 10000.")
+    parser.add_argument("--test-size", type=int, default=None,
+                        help="Evaluate on only the first N test images "
+                        "(default: all 10,000).")
     parser.add_argument("--model-path", default=MODEL_PATH,
                         help="Where to save the trained model.")
     parser.add_argument("--curves-path", default=CURVES_PATH,
@@ -77,6 +84,10 @@ def main():
 
     print("Loading CIFAR-10 ...")
     x_train, y_train, x_test, y_test = load_cifar10()
+    if args.train_size is not None:
+        x_train, y_train = x_train[:args.train_size], y_train[:args.train_size]
+    if args.test_size is not None:
+        x_test, y_test = x_test[:args.test_size], y_test[:args.test_size]
     print(f"Train: {x_train.shape}, test: {x_test.shape}")
 
     model = build_cnn()
